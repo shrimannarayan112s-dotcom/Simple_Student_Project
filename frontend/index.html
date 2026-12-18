@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Student Management</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f2f2;
+            padding: 30px;
+        }
+        
+        .container {
+            background: white;
+            padding: 20px;
+            width: 400px;
+            margin: auto;
+            border-radius: 10px;
+        }
+        
+        input {
+            width: 95%;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        
+        button {
+            padding: 10px;
+            background: green;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        
+        li {
+            margin: 10px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Student Management</h2>
+
+        <input type="text" id="name" placeholder="Enter Student Name">
+
+        <input type="email" id="email" placeholder="Enter Student Email">
+
+        <button onclick="addStudent()">
+        Add Student
+    </button>
+
+        <h3>Student List</h3>
+
+        <ul id="studentList"></ul>
+
+    </div>
+
+    <script>
+        const API = "http://127.0.0.1:8000";
+
+
+        // Add Student
+        async function addStudent() {
+
+            const name = document.getElementById("name").value;
+            const email = document.getElementById("email").value;
+
+            if (!name || !email) {
+                alert("Please enter name and email");
+                return;
+            }
+
+            const response = await fetch(API + "/students", {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    name: name,
+                    email: email
+                })
+            });
+
+            const result = await response.json();
+
+            alert(result.message);
+
+            document.getElementById("name").value = "";
+            document.getElementById("email").value = "";
+
+            loadStudents();
+        }
+
+
+        // View Students
+        async function loadStudents() {
+
+            const response = await fetch(API + "/students");
+
+            const students = await response.json();
+
+            const list = document.getElementById("studentList");
+
+            list.innerHTML = "";
+
+            students.forEach(student => {
+
+                list.innerHTML += `
+            <li>
+                ${student.name} - ${student.email}
+            </li>
+        `;
+
+            });
+
+        }
+
+
+        // Load students when website opens
+        loadStudents();
+    </script>
+
+</body>
+
+</html>
